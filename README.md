@@ -86,7 +86,8 @@ puis « Exécuter quand même ». Sous Windows :
   BoGo. Sur la page d'un build, un panneau « Importer dans BoGo » apparaît en bas à
   droite : choisis le style, le BO est ajouté à la bibliothèque.
 - **Importer un lien** : tu peux aussi coller un lien `aoe4guides.com/builds/…`, ou le
-  JSON de l'export « Overlay Tool » d'aoe4guides (menu ⋮ du build).
+  JSON de l'export « Overlay Tool » d'aoe4guides (menu ⋮ du build), ou choisir un fichier `.json`
+  avec « 📄 Fichier… ».
 - **Les mêmes aides dans tous les modes** (classé, personnalisé, contre l'IA) : le BO tourne ses
   pages tout seul et **rattrape l'étape** d'après tes villageois (BoGo lancé en cours de partie,
   lecture revenue) ; il affiche ton **retard ou ton avance** sur les temps du BO (« ⏱ 0:25 de

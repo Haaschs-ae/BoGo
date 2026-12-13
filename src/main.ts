@@ -1983,8 +1983,26 @@ function importForm(): HTMLElement {
   let importStyle: Style = state.style || "boom";
   const importStyleSelect = select(Object.entries(STYLES), importStyle, (v) => (importStyle = v as Style));
   const go = button("Importer", "Importer le BO", () => importBuild(input.value, importStyle));
-  const details = h("details", "import", h("summary", "", "Importer un lien ou un JSON"));
-  details.append(input, h("div", "import-row", importStyleSelect, go));
+  // Un fichier .json (BO adapté, export « Overlay Tool ») : sans copier-coller.
+  const file = document.createElement("input");
+  file.type = "file";
+  file.accept = ".json,application/json,text/plain";
+  file.hidden = true;
+  file.onchange = () => {
+    const chosen = file.files?.[0];
+    if (!chosen) return;
+    chosen
+      .text()
+      .then((text) => importBuild(text, importStyle))
+      .catch((err) => {
+        state.importStatus = { text: `Fichier illisible (${errorText(err)}).`, error: true };
+        render();
+      });
+  };
+  const pick = button("📄 Fichier…", "Importer un BO depuis un fichier .json", () => file.click());
+  const details = h("details", "import", h("summary", "", "Importer un lien, un JSON ou un fichier"));
+  details.open = !!state.importStatus?.error;
+  details.append(input, h("div", "import-row", importStyleSelect, pick, go), file);
   const form = h("div", "import-block", details);
   if (state.importStatus) {
     form.append(h("p", state.importStatus.error ? "status error" : "status", state.importStatus.text));

@@ -3,6 +3,10 @@
 Chaque section « ## X.Y.Z » devient le texte de la version publiée, et la bannière
 « Mettre à jour » de BoGo en montre les premières lignes.
 
+## 0.4.1
+
+- Import d'un BO depuis un fichier .json (bouton « 📄 Fichier… »), sans copier-coller.
+
 ## 0.4.0
 
 - Les mêmes aides dans tous les modes (classé, personnalisé, contre l'IA) : alertes de répartition et d'inactifs, prochain villageois calculé, « clique ! ».
