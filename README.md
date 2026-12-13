@@ -87,14 +87,11 @@ puis « Exécuter quand même ». Sous Windows :
   droite : choisis le style, le BO est ajouté à la bibliothèque.
 - **Importer un lien** : tu peux aussi coller un lien `aoe4guides.com/builds/…`, ou le
   JSON de l'export « Overlay Tool » d'aoe4guides (menu ⋮ du build).
-- **Deux modes**, toujours affichés en haut (VS / IA) :
-  - **VS**, par défaut, contre des joueurs (classée, rapide, personnalisée) : ton BO, qui tourne
-    ses pages tout seul, et tes comptes en direct face aux cibles (ce que le jeu affiche déjà) ;
-    prochain villageois tel qu'écrit ; ni alertes, ni « envoie-les au bois », ni « clique ! ».
-  - **IA**, entraînement contre l'IA : clique VS → IA dans l'en-tête avant la partie. BoGo te
-    coache dès 0:00 (tout ce qui suit). Le choix vaut pour une partie ; si AoE4World voit une
-    classée, une partie rapide ou un joueur en face, retour en VS aussitôt.
-- **Pendant la partie en IA**, du plus important au détail : une alerte s'il y en a une
+- **Les mêmes aides dans tous les modes** (classé, personnalisé, contre l'IA) : le BO tourne ses
+  pages tout seul et **rattrape l'étape** d'après tes villageois (BoGo lancé en cours de partie,
+  lecture revenue) ; il affiche ton **retard ou ton avance** sur les temps du BO (« ⏱ 0:25 de
+  retard · étape 5 vers 4:05, prévue 3:40 »), et tout ce qui suit.
+- **Pendant la partie**, du plus important au détail : une alerte s'il y en a une
   (« 3 villageois de trop à la nourriture → envoies-en 2 au bois », villageois inactifs),
   la grande icône du **prochain villageois** produit, sans chiffre (« BOIS » ; « BOIS · il
   construit un camp de bûcherons » s'il commence l'étape suivante ; « CONSTRUCTION » pour un
@@ -276,25 +273,18 @@ qui sont des règles du projet :
 - Teste les nouvelles versions contre l'IA ou en partie personnalisée, jamais en classé ; ne quitte
   jamais une partie classée à cause d'un bug.
 
-### Deux modes : VS (contre des joueurs) et IA (entraînement contre l'IA)
+### Les mêmes aides dans tous les modes
 
-Contre l'IA, BoGo te coache. Contre un joueur, BoGo montre ton plan préparé avant la partie et tes
-comptes en direct (ce que le jeu affiche déjà), mais ne te dit jamais quoi faire en cours de partie.
+Depuis la version 0.4.0, BoGo donne les mêmes aides en classé, en personnalisé et contre l'IA
+(choix du joueur, voir [docs/decisions.md](docs/decisions.md)) : BO écrit et pages qui tournent
+toutes seules, étape rattrapée d'après tes villageois, comptes réel / cible, prochain villageois
+calculé sur ta partie, alertes de répartition et d'inactifs, « C'est le moment : clique ! », et
+ton retard ou ton avance sur les temps du BO.
 
-| | VS | IA |
-|---|---|---|
-| BO écrit, pages qui tournent toutes seules | oui | oui |
-| Écran de choix, matchups, civ adverse en 1v1 | oui | oui |
-| Prochain villageois | tel qu'écrit dans l'étape | calculé sur ta partie |
-| Comptes réel / cible, stock du passage d'âge | oui | oui |
-| « C'est le moment : clique ! », « envoie-les au bois » | non | oui |
-| Alertes de répartition et d'inactifs | non | oui |
-
-BoGo passe en VS dès qu'il ne sait pas contre qui tu joues : AoE4World prouve la présence de
-joueurs, jamais celle de l'IA. En personnalisée contre un joueur, BoGo ne peut le voir qu'avec la
-clé API : sans elle, c'est à toi de laisser VS. Ce découpage est une précaution que BoGo
-s'impose ; il n'a été ni demandé ni validé par l'éditeur et ne garantit rien. Si l'éditeur
-publie une règle, elle s'applique et BoGo s'y alignera.
+Avant, ces conseils étaient coupés contre des joueurs, par précaution. Ils ne le sont plus : un
+outil qui te dit quoi faire en direct en classé peut être vu par l'éditeur comme une aide de jeu
+non autorisée, même s'il ne fait que lire l'écran. Aucune règle publique ne le dit à ce jour, et
+rien ne garantit que ça ne changera pas : si l'éditeur publie une règle, elle s'applique.
 
 ## Données et confidentialité
 

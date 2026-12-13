@@ -49,6 +49,7 @@ import { looksEnglish, translateLine } from "./translate";
 import { cachedLine, loadTranslations, missingTexts, saveTranslations } from "./translations";
 import { adviseBuild, categoryPicks, COUNTDOWN_SECONDS, distributionMismatch, type Advice } from "./advice";
 import { FIRST_CHECK_DELAY_MS, shortNotes, updateDue, type UpdateState } from "./update";
+import { ON_TIME_SECONDS, paceAt, paceLabel } from "./pace";
 import { newEntry, parseJournal, serializeJournal, type GameEntry, type LaunchHow } from "./journal";
 import {
   forgetBuild,
@@ -288,9 +289,8 @@ function setTraining(on: boolean) {
 /** Horloge lue : une nouvelle partie fait tomber le choix « IA » de la précédente. */
 function noteClock(seconds: number) {
   const now = Date.now();
-  const { memory, notice } = clockRead(modeMemory, seconds, now);
-  modeMemory = memory;
-  if (notice) modeNotice = { text: notice, until: now + 6000 };
+  // Mêmes aides dans tous les modes : un changement de mode n'a plus rien à annoncer.
+  modeMemory = clockRead(modeMemory, seconds, now).memory;
 }
 
 /** Mode et raison, recalculés à chaque fois (voir decideMode). */
@@ -413,9 +413,7 @@ function gameEntry(): GameEntry | undefined {
  */
 function noteOpposition(game: DetectedGame | null, wasTraining: boolean) {
   const now = Date.now();
-  const { memory, notice } = aoe4worldSeen(modeMemory, game, clock.current(now), now, wasTraining);
-  modeMemory = memory;
-  if (notice) modeNotice = { text: notice, until: now + 5000 };
+  modeMemory = aoe4worldSeen(modeMemory, game, clock.current(now), now, wasTraining).memory;
   if (engine) engine.coaching = features().coaching;
 }
 
@@ -1165,6 +1163,25 @@ function fullscreenNotice(): HTMLElement | "" {
   );
 }
 
+/** Étape affichée et heure de jeu à laquelle le joueur y est arrivé (retard sur le BO). */
+let paceEntry: { index: number; at: number | null } | null = null;
+
+/** « ⏱ 0:25 de retard sur le BO · étape 5 vers 4:05 (prévue 3:40) », si le BO donne ses temps. */
+function paceLine(steps: BuildOrderStep[]): HTMLElement | "" {
+  const now = clock.current(Date.now());
+  if (!paceEntry || paceEntry.index !== state.step) paceEntry = { index: state.step, at: now };
+  // Horloge pas encore lue à l'arrivée sur l'étape : la première lecture qui suit.
+  if (paceEntry.at === null && now !== null) paceEntry.at = now;
+  if (paceEntry.at === null) return "";
+  const pace = paceAt(steps, state.step, paceEntry.at);
+  if (!pace) return "";
+  let text = `⏱ ${paceLabel(pace.delta)} sur le BO`;
+  if (pace.next && Math.abs(pace.delta) >= ON_TIME_SECONDS) {
+    text += ` · étape ${pace.next.index + 1} vers ${formatClock(pace.next.expected)} (prévue ${formatClock(pace.next.planned)})`;
+  }
+  return h("div", pace.delta >= ON_TIME_SECONDS ? "pace late" : "pace", text);
+}
+
 const PLAY_WIDTH = 360;
 const PANEL_WIDTH = 380;
 const MAX_HEIGHT = 680;
@@ -1275,7 +1292,11 @@ function playHeader(saved: SavedBuild): HTMLElement {
 }
 
 /** VS, IA… (horloge pas encore lue) ou IA : toujours visible en partie, jamais cliquable en jeu. */
-function modeBadge(): HTMLElement {
+/** Mêmes aides dans tous les modes (voir FEATURES) : plus de pastille VS / IA à montrer. */
+const SHOW_MODES = FEATURES.versus.coaching !== FEATURES.training.coaching;
+
+function modeBadge(): HTMLElement | "" {
+  if (!SHOW_MODES) return "";
   const { mode: m, why } = modeState();
   const key = m === "training" ? "training" : why === "waiting" ? "waiting" : "versus";
   const badge = h("span", `mode-badge ${key}`, MODE_LABELS[key].badge);
@@ -1287,7 +1308,8 @@ function modeBadge(): HTMLElement {
  * Bascule VS / IA de l'en-tête, hors jeu : à choisir avant une partie contre l'IA. Désactivée
  * quand un joueur est vu en face, ou sans profil AoE4World (rien ne pourrait être vérifié).
  */
-function modePill(): HTMLElement {
+function modePill(): HTMLElement | "" {
+  if (!SHOW_MODES) return "";
   const { mode: m, why } = modeState();
   // Désactivée seulement si le joueur vu en face est dans la partie en cours ; une classée d'avant
   // encore « en cours » sur AoE4World impose VS mais laisse choisir IA pour la suivante.
@@ -1397,6 +1419,7 @@ function playView(saved: SavedBuild): HTMLElement {
       view.append(h("div", "drift", `+${live.engine.drift} villageois sans suivre cette étape : ${KEYS.next} pour passer à la suite`));
     }
   }
+  if (features().drift) view.append(paceLine(steps));
   view.append(notes(step.notes, "notes", translate, named));
   // L'étape suivante seulement si le joueur la demande : une étape à la fois, l'essentiel à l'écran.
   if (next && state.settings.showNext) {
@@ -1682,26 +1705,26 @@ function showSettings() {
 
 const NOTICE_KEY = "bogo.notice.v1";
 
-/** Une fois, après la mise à jour : en VS, les alertes ne sont plus là, et c'est voulu. */
+/** Une fois, après la mise à jour : toutes les aides, dans tous les modes. */
 function newsCard(): HTMLElement | "" {
   try {
-    if (JSON.parse(localStorage.getItem(NOTICE_KEY) ?? "null") === "modes") return "";
+    if (JSON.parse(localStorage.getItem(NOTICE_KEY) ?? "null") === "aides") return "";
   } catch {
     return "";
   }
   const ok = button("Compris", "Ne plus afficher", () => {
-    store(NOTICE_KEY, "modes");
+    store(NOTICE_KEY, "aides");
     render();
   });
   return h(
     "div",
     "news",
-    h("strong", "", "Nouveau : deux modes"),
+    h("strong", "", "Nouveau : toutes les aides, dans tous les modes"),
     h(
       "p",
       "",
-      "Contre des joueurs (VS, par défaut), BoGo montre ton BO et tes comptes en direct, sans alertes ni « clique ! ». " +
-        "Pour t'entraîner avec tout le coaching, clique VS → IA en haut avant une partie contre l'IA.",
+      "En classé, en personnalisé et contre l'IA : comptes en direct, alertes de répartition et d'inactifs, « clique ! », " +
+        "étape rattrapée d'après tes villageois, et ton retard ou ton avance sur les temps du BO.",
     ),
     ok,
   );
@@ -2285,11 +2308,10 @@ function settingsView(): HTMLElement {
     h(
       "p",
       "hint",
-      "Deux modes. VS, par défaut, contre des joueurs : ton BO, ses pages qui tournent toutes seules et tes comptes " +
-        "en direct (réel / cible), sans consigne qui décide à ta place. IA, à choisir avant une partie contre l'IA " +
-        "(bouton VS / IA en haut) : en plus, alertes de répartition et d'inactifs, prochain villageois selon ta " +
-        "répartition et « clique ! », dès 0:00. Si AoE4World voit une classée, une partie rapide ou un joueur en face, " +
-        "retour en VS : ne choisis IA qu'avant une partie contre l'IA.",
+      "Les mêmes aides dans tous les modes (classé, personnalisé, contre l'IA) : comptes en direct (réel / cible), " +
+        "pages qui tournent toutes seules et rattrapent tes villageois, alertes de répartition et d'inactifs, prochain " +
+        "villageois selon ta répartition, « clique ! » et retard ou avance sur les temps du BO. BoGo ne fait que lire " +
+        "l'écran : rien n'est injecté dans le jeu ni lu dans sa mémoire.",
     ),
     h("label", "scale", "Taille de BoGo ", scaleValue, scale),
     hotkeySettings(),

@@ -300,10 +300,15 @@ export class BuildEngine {
     return confirmed;
   }
 
-  /** Une étape à la fois, après un temps minimum, si la cible et la répartition sont atteintes. */
+  /**
+   * Une étape à la fois, après un temps minimum, si la cible et la répartition sont atteintes.
+   * Avec deux étapes de retard ou plus (BoGo lancé en cours de partie, lecture revenue, BO
+   * décroché), on rattrape d'un coup : voir catchUp.
+   */
   private advanceOnVillagers(now: number) {
     const v = this.villagers;
     if (v === null || v <= this.floor || this.index >= this.steps.length - 1) return;
+    if (this.catchUp(v, now)) return;
     if (now - (this.enteredAt ?? now) < MIN_STEP_SECONDS * 1000) return;
     // Passage d'âge, TC : jamais sur le seul nombre de villageois.
     if (stepGoal(this.steps, this.index).kind !== "villagers") return;
@@ -315,6 +320,25 @@ export class BuildEngine {
     // Versus : une étape qui n'ajoute pas de villageois (déplacement, bâtiment) n'est quittée
     // qu'au villageois suivant, sinon elle ne resterait que 5 s à l'écran.
     if (!this.coaching && this.targets[this.index] <= target) this.floor = v;
+  }
+
+  /**
+   * Plus de villageois que la cible de l'étape suivante : on saute directement à l'étape qui
+   * correspond au nombre de villageois, sans attendre la répartition ni le temps minimum, mais
+   * jamais au-delà d'un passage d'âge ou d'un TC (ceux-là se confirment au paiement).
+   */
+  private catchUp(v: number, now: number): boolean {
+    // Retard compté en paliers de villageois, pas en étapes : une étape sans nouveau villageois
+    // (maison, déplacement) a la même cible que la précédente et ne compte pas.
+    const next = this.targets.findIndex((t, i) => i > this.index && t > this.targets[this.index]);
+    if (next < 0 || v <= this.targets[next]) return false;
+    let to = this.index;
+    while (to < this.steps.length - 1 && v > this.targets[to] && stepGoal(this.steps, to).kind === "villagers") to++;
+    if (to <= this.index + 1) return false;
+    this.record(to, `${v} villageois : étape rattrapée`);
+    this.moveTo(to);
+    this.enteredAt = now;
+    return true;
   }
 
   /** Dernière étape « villageois » : finie quand sa cible et sa répartition tiennent, après un temps minimum. */

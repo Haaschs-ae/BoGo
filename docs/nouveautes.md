@@ -3,6 +3,12 @@
 Chaque section « ## X.Y.Z » devient le texte de la version publiée, et la bannière
 « Mettre à jour » de BoGo en montre les premières lignes.
 
+## 0.4.0
+
+- Les mêmes aides dans tous les modes (classé, personnalisé, contre l'IA) : alertes de répartition et d'inactifs, prochain villageois calculé, « clique ! ».
+- Étape rattrapée d'après tes villageois : avec deux paliers de retard ou plus, BoGo saute directement à la bonne étape (jamais au-delà d'un passage d'âge ou d'un TC).
+- Retard ou avance sur les temps du BO : « ⏱ 0:25 de retard sur le BO · étape 5 vers 4:05 (prévue 3:40) ».
+
 ## 0.3.8
 
 - Population lue même collée à son icône (« € 8/10 ») : sur une partie Mac enregistrée, 99 lectures du panneau sur 146 au lieu de 31.

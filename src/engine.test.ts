@@ -36,6 +36,8 @@ function reading(gatherers: Partial<Resources>, stock: Partial<Resources> = {}, 
   };
 }
 
+const stepGoalKind = (index: number) => stepGoal(steps, index).kind;
+
 /** Envoie la même lecture plusieurs secondes de suite (une lecture par seconde). */
 function feed(engine: BuildEngine, r: HudReading, from: number, seconds = 2) {
   let state = engine.state(from);
@@ -286,13 +288,26 @@ describe("BuildEngine", () => {
     // Le joueur corrige : on avance.
     state = feed(engine, reading({ food: 6, wood: 3, gold: 1 }), 5000);
     expect(state.index).toBe(2);
-    // Décroché du BO (attaque, choix du joueur) : BoGo reste et propose ⌘⌥→ (drift).
-    const lost = new BuildEngine(steps, "English");
-    lost.setStep(1);
-    let t = 0;
-    for (let food = 12; food <= 15; food++, t += 6000) state = feed(lost, reading({ food }), t);
+    // Un villageois de plus que l'étape, sans la répartition : BoGo reste et le signale (drift).
+    const behind = new BuildEngine(steps, "English");
+    behind.setStep(1);
+    state = feed(behind, reading({ food: 10 }), 0, 6);
     expect(state.index).toBe(1);
-    expect(state.drift).toBe(6);
+    expect(state.drift).toBe(1);
+  });
+
+  it("rattrape d'un coup l'étape de ses villageois, sans dépasser un passage d'âge (choix du joueur, 13/12)", () => {
+    // BoGo lancé en cours de partie, ou décroché du BO : 11 villageois, l'étape 1 en attend 6.
+    const engine = new BuildEngine(steps, "English");
+    let state = engine.update(reading({ food: 8, wood: 3 }), 0);
+    state = engine.update(reading({ food: 8, wood: 3 }), 1000);
+    expect(state.index).toBe(2);
+    expect(engine.log[0]).toBe("Étape 1 → 3 : 11 villageois : étape rattrapée");
+    // 16 villageois : l'étape 3 est un passage d'âge, BoGo s'y arrête (il se confirme au paiement).
+    const ahead = new BuildEngine(steps, "English");
+    state = feed(ahead, reading({ food: 10, wood: 3, gold: 3 }), 0);
+    expect(state.index).toBe(2);
+    expect(stepGoalKind(2)).toBe("age");
   });
 
   it("Versus : BO papier, la page tourne au nombre de villageois écrit et aucun conseil ne sort", () => {

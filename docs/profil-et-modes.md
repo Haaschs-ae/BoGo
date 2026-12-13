@@ -1,3 +1,7 @@
+> **Mise à jour du 13/12/2026** : à la demande du joueur, les aides du mode IA sont activées dans
+> tous les modes ; la pastille VS / IA a disparu (voir docs/decisions.md). Ce qui suit décrit le
+> découpage d'origine, gardé pour l'historique et pour les matchups, qui n'ont pas changé.
+
 # Mes matchups et les deux modes (VS / IA)
 
 Demande du joueur (29/10/2026) : en 1v1, choisir un BO par matchup (« je joue X, contre Y, sur

@@ -96,4 +96,18 @@ Une ligne par décision, avec sa date et sa raison, pour ne pas la rediscuter sa
   ligne (la reconnaissance saute souvent un chiffre seul). Même méthode en Rust (Windows) et en
   Swift (Mac). Le panneau tolère une ligne de ressource illisible si les lignes lues tombent pile
   à leur place ; jamais de lecture décalée.
+- **2026-12-13 · Toutes les aides dans tous les modes (choix du joueur).** Sur sa demande
+  (« qu'il fonctionne totalement en ranked, en perso ou contre IA »), après avoir été prévenu du
+  risque qu'un éditeur y voie une aide de jeu, le joueur choisit d'activer en classé les conseils
+  jusque-là réservés au mode IA : alertes, prochain villageois calculé, « clique ! », dérive.
+  `FEATURES.versus` = `FEATURES.training` ; la pastille VS / IA et ses annonces disparaissent
+  (le mode reste calculé, pour le journal). Inchangé : lecture de l'écran seulement, aucune
+  injection, aucune lecture mémoire, aucun clic envoyé, rien de ce que le jeu cache.
+- **2026-12-13 · Étape rattrapée d'après les villageois.** Avec deux paliers de villageois de
+  retard ou plus (BoGo lancé en cours de partie, lecture revenue, BO décroché), le BO saute
+  directement à l'étape correspondante, sans attendre la répartition ; jamais au-delà d'un
+  passage d'âge ou d'un TC. Un seul palier de retard : comme avant (la répartition, puis la page).
+- **2026-12-13 · Retard sur les temps du BO.** Mesuré à l'arrivée sur une étape qui a un temps
+  (heure de jeu − temps prévu), reporté sur l'étape suivante (« vers 4:05, prévue 3:40 »). Rien
+  sans temps dans le BO, ni sur une étape prévue à 0:00.
 

@@ -28,8 +28,9 @@ export interface ModeFeatures {
 
 export const FEATURES: Record<PlayMode, Readonly<ModeFeatures>> = {
   training: { liveCounts: true, alerts: true, drift: true, liveHero: true, affordable: true, coaching: true },
-  // Comptes en direct en VS aussi (choix du joueur, 29/10) : le jeu les affiche déjà.
-  versus: { liveCounts: true, alerts: false, drift: false, liveHero: false, affordable: false, coaching: false },
+  // Toutes les aides contre des joueurs aussi (choix du joueur, 13/12, voir docs/decisions.md) :
+  // le jeu reste lu à l'écran seulement, rien n'y est injecté.
+  versus: { liveCounts: true, alerts: true, drift: true, liveHero: true, affordable: true, coaching: true },
 };
 
 /** Pourquoi ce mode : choix par défaut, humains vus, IA choisi (en attente de la partie, ou actif). */
