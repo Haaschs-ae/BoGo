@@ -1,0 +1,339 @@
+{
+  "name": "Vikings 2 TC + Château de Valdemar (adapté pour BoGo)",
+  "civilization": "Vikings",
+  "author": "murtuk (Valdy) · adapté pour BoGo",
+  "source": "https://aoe4guides.com/builds/Gvwy3XlSQlpzLgXtDUjM",
+  "build_order": [
+    {
+      "age": 1,
+      "villager_count": 6,
+      "population_count": -1,
+      "resources": {
+        "food": 6,
+        "wood": 0,
+        "gold": 0,
+        "stone": 0,
+        "builder": -1
+      },
+      "notes": [
+        "6 @resource/resource_food.webp@ aux @resource/berrybush.webp@ ; l'un d'eux construit une @building_vikings/longhouse.webp@ près des baies",
+        "@resource/rally.webp@ les 2 prochains au @resource/resource_wood.webp@"
+      ],
+      "time": "0:00"
+    },
+    {
+      "age": 1,
+      "villager_count": 7,
+      "population_count": -1,
+      "resources": {
+        "food": 6,
+        "wood": 1,
+        "gold": 0,
+        "stone": 0,
+        "builder": -1
+      },
+      "notes": [
+        "Produis 2 @unit_vikings/bondi.webp@"
+      ],
+      "time": "0:40"
+    },
+    {
+      "age": 1,
+      "villager_count": 9,
+      "population_count": -1,
+      "resources": {
+        "food": 6,
+        "wood": 2,
+        "gold": 1,
+        "stone": 0,
+        "builder": -1
+      },
+      "notes": [
+        "@resource/rally.webp@ à l'@resource/resource_gold.webp@, jusqu'à 4 villageois à l'or"
+      ],
+      "time": "1:06"
+    },
+    {
+      "age": 1,
+      "villager_count": 10,
+      "population_count": -1,
+      "resources": {
+        "food": 6,
+        "wood": 0,
+        "gold": 4,
+        "stone": 0,
+        "builder": -1
+      },
+      "notes": [
+        "À 50 @resource/resource_wood.webp@ : les 2 du bois passent à l'@resource/resource_gold.webp@"
+      ],
+      "time": "1:28"
+    },
+    {
+      "age": 1,
+      "villager_count": 11,
+      "population_count": -1,
+      "resources": {
+        "food": 7,
+        "wood": 0,
+        "gold": 4,
+        "stone": 0,
+        "builder": -1
+      },
+      "notes": [
+        "@resource/rally.webp@ sur la @resource/resource_food.webp@"
+      ],
+      "time": "1:50"
+    },
+    {
+      "age": 1,
+      "villager_count": 12,
+      "population_count": -1,
+      "resources": {
+        "food": 3,
+        "wood": 5,
+        "gold": 0,
+        "stone": 4,
+        "builder": -1
+      },
+      "notes": [
+        "À 200 @resource/resource_gold.webp@ : les 4 de l'or passent à la @resource/resource_stone.webp@",
+        "5 de la @resource/resource_food.webp@ passent au @resource/resource_wood.webp@"
+      ],
+      "time": "2:18"
+    },
+    {
+      "age": 1,
+      "villager_count": 12,
+      "population_count": -1,
+      "resources": {
+        "food": 0,
+        "wood": 6,
+        "gold": 0,
+        "stone": 4,
+        "builder": 2
+      },
+      "notes": [
+        "Lance l'@age/age_2.webp@ @landmark_vikings/konungr-hall.webp@ avec 2 de la @resource/resource_food.webp@",
+        "Les 2 autres de la @resource/resource_food.webp@ passent au @resource/resource_wood.webp@"
+      ],
+      "time": "2:33"
+    },
+    {
+      "age": 2,
+      "villager_count": 18,
+      "population_count": -1,
+      "resources": {
+        "food": -1,
+        "wood": -1,
+        "gold": -1,
+        "stone": -1,
+        "builder": -1
+      },
+      "notes": [
+        "Pendant la construction du monument : villageois au @resource/resource_wood.webp@",
+        "À 400 @resource/resource_wood.webp@ (vers 4:30) : 9 villageois vont aux @resource/deer.webp@, prêts pour le 2e @building_economy/town-center.webp@",
+        "Vers 4:45 : les 4 de la @resource/resource_stone.webp@ passent au @resource/resource_wood.webp@"
+      ],
+      "time": "4:30"
+    },
+    {
+      "age": 2,
+      "villager_count": 19,
+      "population_count": -1,
+      "resources": {
+        "food": 2,
+        "wood": 8,
+        "gold": 0,
+        "stone": 0,
+        "builder": 9
+      },
+      "notes": [
+        "@landmark_vikings/konungr-hall.webp@ fini (4:58)",
+        "Les 9 près des cerfs construisent le deuxième @building_economy/town-center.webp@"
+      ],
+      "time": "4:58"
+    },
+    {
+      "age": 2,
+      "villager_count": 20,
+      "population_count": -1,
+      "resources": {
+        "food": 2,
+        "wood": 9,
+        "gold": 0,
+        "stone": 0,
+        "builder": 9
+      },
+      "notes": [
+        "5 villageois construisent une 2e @building_vikings/longhouse.webp@"
+      ],
+      "time": "5:20"
+    },
+    {
+      "age": 2,
+      "villager_count": 22,
+      "population_count": -1,
+      "resources": {
+        "food": 11,
+        "wood": 11,
+        "gold": 0,
+        "stone": 0,
+        "builder": -1
+      },
+      "notes": [
+        "2e @building_economy/town-center.webp@ fini : son @resource/rally.webp@ sur les @resource/deer.webp@",
+        "@resource/rally.webp@ du 1er @building_economy/town-center.webp@ à l'@resource/resource_gold.webp@"
+      ],
+      "time": "5:50"
+    },
+    {
+      "age": 2,
+      "villager_count": 23,
+      "population_count": -1,
+      "resources": {
+        "food": 9,
+        "wood": 11,
+        "gold": 3,
+        "stone": 0,
+        "builder": -1
+      },
+      "notes": [
+        "3 du @resource/resource_wood.webp@ passent à l'@resource/resource_gold.webp@ et construisent une @building_military/barracks.webp@",
+        "Quelques @unit_vikings/bondi.webp@ et leur amélioration"
+      ],
+      "time": "6:00"
+    },
+    {
+      "age": 2,
+      "villager_count": 27,
+      "population_count": -1,
+      "resources": {
+        "food": 11,
+        "wood": 8,
+        "gold": 8,
+        "stone": 0,
+        "builder": -1
+      },
+      "notes": [
+        "3 de plus du @resource/resource_wood.webp@ passent à l'@resource/resource_gold.webp@"
+      ],
+      "time": "6:30"
+    },
+    {
+      "age": 2,
+      "villager_count": 27,
+      "population_count": -1,
+      "resources": {
+        "food": 11,
+        "wood": 7,
+        "gold": 8,
+        "stone": 0,
+        "builder": 1
+      },
+      "notes": [
+        "1 du @resource/resource_wood.webp@ construit une 3e @building_vikings/longhouse.webp@"
+      ],
+      "time": "6:45"
+    },
+    {
+      "age": 2,
+      "villager_count": 29,
+      "population_count": -1,
+      "resources": {
+        "food": 12,
+        "wood": 7,
+        "gold": 10,
+        "stone": 0,
+        "builder": -1
+      },
+      "notes": [
+        "Produis des @unit_vikings/shield-maiden.webp@"
+      ],
+      "time": "7:00"
+    },
+    {
+      "age": 2,
+      "villager_count": 32,
+      "population_count": -1,
+      "resources": {
+        "food": 14,
+        "wood": 7,
+        "gold": 11,
+        "stone": 0,
+        "builder": -1
+      },
+      "notes": [
+        "Recherche @technology_vikings/pasture-and-loom.webp@"
+      ],
+      "time": "7:40"
+    },
+    {
+      "age": 2,
+      "villager_count": 33,
+      "population_count": -1,
+      "resources": {
+        "food": 20,
+        "wood": 3,
+        "gold": 10,
+        "stone": 0,
+        "builder": -1
+      },
+      "notes": [
+        "4 du @resource/resource_wood.webp@ passent à la @resource/resource_food.webp@"
+      ],
+      "time": "8:00"
+    },
+    {
+      "age": 2,
+      "villager_count": 39,
+      "population_count": -1,
+      "resources": {
+        "food": 24,
+        "wood": 3,
+        "gold": 12,
+        "stone": 0,
+        "builder": -1
+      },
+      "notes": [
+        "Construis une 4e @building_vikings/longhouse.webp@"
+      ],
+      "time": "9:00"
+    },
+    {
+      "age": 2,
+      "villager_count": 40,
+      "population_count": -1,
+      "resources": {
+        "food": 10,
+        "wood": 10,
+        "gold": 12,
+        "stone": 0,
+        "builder": 8
+      },
+      "notes": [
+        "Lance l'@age/age_3.webp@ @landmark_vikings/valdemar-castle.webp@ avec 8 de la @resource/resource_food.webp@",
+        "7 de la @resource/resource_food.webp@ passent au @resource/resource_wood.webp@ ; recherche @technology_economy/double-broadaxe.webp@ dès que possible",
+        "Option : @building_military/archery-range.webp@ pour des @unit_infantry/crossbowman-3.webp@"
+      ],
+      "time": "9:20"
+    },
+    {
+      "age": 3,
+      "villager_count": 47,
+      "population_count": -1,
+      "resources": {
+        "food": 8,
+        "wood": 26,
+        "gold": 13,
+        "stone": 0,
+        "builder": -1
+      },
+      "notes": [
+        "Château de Valdemar fini (10:30)",
+        "Répartition visée pour la suite : 8 @resource/resource_food.webp@, 26 @resource/resource_wood.webp@, 13 @resource/resource_gold.webp@"
+      ],
+      "time": "10:30"
+    }
+  ]
+}
