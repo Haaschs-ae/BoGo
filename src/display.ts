@@ -203,6 +203,9 @@ const ICON_NAMES: Record<string, string> = {
   "resource/resource_stone.webp": "pierre",
   "resource/oliveoil.webp": "huile d'olive",
   "resource/gaiatreeprototypetree.webp": "arbre",
+  // Vikings (civilisation de 2026) : noms français, au lieu des noms anglais des fichiers.
+  "building_vikings/longhouse.webp": "maison longue",
+  "landmark_vikings/valdemar-castle.webp": "château de Valdemar",
   "resource/wolf.webp": "loup",
   "resource/relics.webp": "reliques",
   "resource/repair.webp": "réparation",

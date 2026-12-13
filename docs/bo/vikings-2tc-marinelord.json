@@ -1,0 +1,111 @@
+{
+  "name": "Vikings 2 TC (MarineLorD, vidéo)",
+  "civilization": "Vikings",
+  "author": "MarineLorD · mis en BO pour BoGo",
+  "source": "https://www.youtube.com/watch?v=49xTmjWxK_8",
+  "build_order": [
+    {
+      "age": 1,
+      "villager_count": 6,
+      "population_count": -1,
+      "resources": {
+        "food": 3,
+        "wood": 3,
+        "gold": 0,
+        "stone": 0,
+        "builder": -1
+      },
+      "notes": [
+        "3 à la @resource/resource_food.webp@, 3 au @resource/resource_wood.webp@ pour un seul aller-retour (le bois du piquier)",
+        "Pas de villageois à produire : les @building_vikings/longhouse.webp@ s'en chargent, colle-les au TC",
+        "Piquiers selon l'adversaire : 1 en général ; 4 à 6 contre Sengoku, Ottomans, Maliens et Horde d'or (s'ils ne font pas de tour) ; aucun contre Anglais, Lancastre, Macédoniens, Jin, Chinois, Zhu Xi, Delhi, Saint-Empire, Ordre du Dragon, Japonais, Mongols"
+      ]
+    },
+    {
+      "age": 1,
+      "villager_count": -1,
+      "population_count": -1,
+      "resources": {
+        "food": -1,
+        "wood": -1,
+        "gold": -1,
+        "stone": -1,
+        "builder": -1
+      },
+      "notes": [
+        "1 piquier depuis la @building_vikings/longhouse.webp@",
+        "Après leur aller-retour : 2 du bois construisent un @building_economy/mining-camp.webp@ sur l'@resource/resource_gold.webp@ et y restent, le 3e retourne à la @resource/resource_food.webp@"
+      ]
+    },
+    {
+      "age": 1,
+      "villager_count": 8,
+      "population_count": -1,
+      "resources": {
+        "food": 6,
+        "wood": 0,
+        "gold": 2,
+        "stone": 0,
+        "builder": -1
+      },
+      "notes": [
+        "Répartition pour passer l'âge : 6 à la @resource/resource_food.webp@, 2 à l'@resource/resource_gold.webp@",
+        "Le piquier repère la base adverse et tape son @resource/resource_gold.webp@ pour déranger, sans chercher à tuer. Attaqué : il va se soigner sur les @resource/deer.webp@"
+      ]
+    },
+    {
+      "age": 1,
+      "villager_count": -1,
+      "population_count": -1,
+      "resources": {
+        "food": -1,
+        "wood": -1,
+        "gold": -1,
+        "stone": -1,
+        "builder": -1
+      },
+      "notes": [
+        "À 400 @resource/resource_food.webp@ : les nouveaux villageois au @resource/resource_wood.webp@",
+        "Lance l'@age/age_2.webp@ : les 2 de l'@resource/resource_gold.webp@ construisent le monument (au choix)",
+        "Puis plus personne à la @resource/resource_food.webp@ ni à l'@resource/resource_gold.webp@ : tout le monde au @resource/resource_wood.webp@ et à la @resource/resource_stone.webp@"
+      ]
+    },
+    {
+      "age": 2,
+      "villager_count": -1,
+      "population_count": -1,
+      "resources": {
+        "food": -1,
+        "wood": -1,
+        "gold": -1,
+        "stone": -1,
+        "builder": -1
+      },
+      "notes": [
+        "Pendant le passage d'âge : un @building_economy/lumber-camp.webp@ et un @building_economy/mining-camp.webp@ à la pierre ; environ 1 à 2 de plus au @resource/resource_wood.webp@ qu'à la @resource/resource_stone.webp@ (8 bois / 6 pierre, puis 9 / 7)",
+        "À 300 @resource/resource_stone.webp@ : force drop, ceux de la pierre passent au @resource/resource_wood.webp@",
+        "Âge II atteint : 7 à 9 villageois construisent le 2e @building_economy/town-center.webp@, sur le bois ou les @resource/deer.webp@, ou devant l'or s'il est exposé",
+        "Le 2e TC avant la 2e @building_vikings/longhouse.webp@"
+      ]
+    },
+    {
+      "age": 2,
+      "villager_count": -1,
+      "population_count": -1,
+      "resources": {
+        "food": -1,
+        "wood": -1,
+        "gold": -1,
+        "stone": -1,
+        "builder": -1
+      },
+      "notes": [
+        "2e TC posé : villageois sur les @resource/deer.webp@ ; 2 construisent une @building_vikings/longhouse.webp@ entre les deux TC (20 s à deux)",
+        "@building_vikings/longhouse.webp@ en continu autour du TC, jamais d'inactifs (en bas à gauche), toujours du monde au @resource/resource_wood.webp@",
+        "Défense : piquiers (aussi depuis les maisons longues) et archers, une écurie pour contre-attaquer ; attaque d'abord pour des archers, armure d'abord pour des cavaliers ; tiens jusqu'à 10-11 min",
+        "@technology_economy/double-broadaxe.webp@, brouette, techniques de survie ; plus tard, les fermes des maisons longues avant les ruches",
+        "Âge III : adversaire passif → le temple (berserkers) ; agressif → @landmark_vikings/valdemar-castle.webp@ sur l'or ou les cerfs"
+      ]
+    }
+  ]
+}
