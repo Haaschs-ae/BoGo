@@ -25,6 +25,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     IsWindowVisible, GA_ROOT,
 };
 
+use crate::glyphs::Glyphs;
 use crate::common::{
     area_pixels, compose_cells, digit_cells, invert_contrast, line_word, merge_words, place_words, read_clock,
     scale_gray, token, upscale_factor, Word, CLOCK_AREA, GATHERER_COLUMN, HUD_AREA,
@@ -104,6 +105,8 @@ pub fn run() {
         }
     };
     let max_dimension = OcrEngine::MaxImageDimension().unwrap_or(FALLBACK_MAX_DIMENSION).max(500);
+    // Formes des chiffres du jeu, apprises au fil de la partie (voir glyphs.rs).
+    let mut glyphs = Glyphs::default();
 
     loop {
         let mut delay = Duration::from_secs(1);
@@ -111,7 +114,7 @@ pub fn run() {
         match game {
             None => out.status("no_window", Some(json!({ "apps": apps }))),
             Some(game) if !game_in_front(game.hwnd) => out.status("background", None),
-            Some(game) => match read_game(&engine, &game, max_dimension) {
+            Some(game) => match read_game(&engine, &game, max_dimension, &mut glyphs) {
                 Ok((top_tokens, clock, hud_tokens)) => {
                     out.emit(json!({ "type": "top", "tokens": top_tokens }));
                     match clock {
@@ -249,7 +252,7 @@ fn game_in_front(game: HWND) -> bool {
 
 type Reading = (Vec<Value>, Option<(u32, String)>, Vec<Value>);
 
-fn read_game(engine: &OcrEngine, game: &GameWindow, max_dimension: u32) -> Result<Reading, String> {
+fn read_game(engine: &OcrEngine, game: &GameWindow, max_dimension: u32, glyphs: &mut Glyphs) -> Result<Reading, String> {
     // Bande du haut : lignes entières (le texte compte : âge, passage d'âge). Horloge mal lue :
     // seconde lecture de la même capture en texte sombre sur fond clair.
     let top_shot = capture_area(game, CLOCK_AREA, max_dimension)?;
@@ -261,7 +264,7 @@ fn read_game(engine: &OcrEngine, game: &GameWindow, max_dimension: u32) -> Resul
     });
     let top_tokens = top_lines.iter().map(|(line, size)| token(line, size.0, size.1)).collect();
     // Panneau : mot par mot (les positions comptent : stock à gauche, villageois à droite).
-    let hud_words = recognize_words(engine, game, HUD_AREA, max_dimension)?;
+    let hud_words = recognize_words(engine, game, HUD_AREA, max_dimension, glyphs)?;
     let hud_tokens = hud_words.iter().map(|(word, size)| token(word, size.0, size.1)).collect();
     Ok((top_tokens, clock, hud_tokens))
 }
@@ -278,6 +281,7 @@ fn recognize_words(
     game: &GameWindow,
     area: crate::common::Area,
     max_dimension: u32,
+    glyphs: &mut Glyphs,
 ) -> Result<Vec<Placed>, String> {
     // Deux lectures de la même capture : texte sombre sur fond clair d'abord (ce que la
     // reconnaissance de Windows lit le mieux), puis l'image telle quelle pour ce qui aurait
@@ -307,7 +311,20 @@ fn recognize_words(
         let line: Vec<Word> = read(&canvas, cw as u32, ch as u32)?.into_iter().flatten().collect();
         place_words(&line, &cells, &places)
     };
-    let words = merge_words(column, merge_words(inverted, plain));
+    // Formes des chiffres apprises dans les nombres bien lus (stocks…), puis les cases de la
+    // colonne restées sans lecture reconnues à leur forme : en dernier recours.
+    for word in inverted.iter().chain(column.iter()) {
+        glyphs.learn(&inverted_image, iw as usize, word);
+    }
+    let read_words = merge_words(column, merge_words(inverted, plain));
+    let shapes: Vec<Word> = cells
+        .iter()
+        .filter_map(|cell| {
+            let text = glyphs.read(&inverted_image, iw as usize, cell)?;
+            Some(Word { text, x: cell.x as f64, y: cell.y as f64, w: cell.w as f64, h: cell.h as f64 })
+        })
+        .collect();
+    let words = merge_words(read_words, shapes);
     Ok(words.into_iter().map(|word| (word, (iw as f64, ih as f64))).collect())
 }
 

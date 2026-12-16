@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseHud, type OcrToken } from "./hud";
+import { HOLD_MS, HudSmoother, parseHud, type HudReading, type OcrToken } from "./hud";
 
 // Zone lue par bogo-vision sur un écran 1920×1080 : x 0–345 px, y 648–1080 px.
 // Positions relevées sur une vraie capture d'AoE4 (début de partie, 6 vils aux moutons).
@@ -112,7 +112,7 @@ describe("parseHud", () => {
       { text: "1000/1000", x: 0.6879, y: 0.6713, w: 0.2543, h: 0.037 },
       { text: "25", x: 0.6936, y: 0.8056, w: 0.0694, h: 0.0324 },
     ];
-    expect(parseHud(frame)).toEqual({
+    expect(parseHud(frame)).toMatchObject({
       population: 25,
       populationMax: 70,
       idle: 0,
@@ -139,7 +139,7 @@ describe("parseHud", () => {
       { text: "41", x: 0.121, y: 0.809, w: 0.051, h: 0.029 },
       { text: "[ODGJ", x: 0.63, y: 0.957, w: 0.142, h: 0.035 },
     ];
-    expect(parseHud(frame)).toEqual({
+    expect(parseHud(frame)).toMatchObject({
       population: 28,
       populationMax: 35,
       idle: 0,
@@ -147,6 +147,8 @@ describe("parseHud", () => {
       gatherers: { food: 17, wood: 0, gold: 0, stone: 0 },
       villagers: 17,
     });
+    // Ce que la lecture n'a pas trouvé : à garder un moment plutôt qu'à compter 0 (HudSmoother).
+    expect(parseHud(frame)?.unread).toEqual({ stock: ["stone"], gatherers: ["wood", "gold", "stone"] });
   });
 
   it("ne prend jamais les points de vie de la sélection pour la population (« 50/50 », Mac)", () => {
@@ -173,7 +175,7 @@ describe("parseHud", () => {
       { text: "100", x: 0.121, y: 0.81, w: 0.087, h: 0.032 },
       { text: "4 0", x: 0.046, y: 0.898, w: 0.104, h: 0.032 },
     ];
-    expect(parseHud(frame)).toEqual({
+    expect(parseHud(frame)).toMatchObject({
       population: 8,
       populationMax: 10,
       idle: 2,
@@ -235,5 +237,47 @@ describe("parseHud", () => {
     const tooMany = startOfGame.map((t) => (t.text === "6" ? { ...t, text: "60" } : t));
     // 60 villageois pour 7 de population : chiffre mal lu.
     expect(parseHud(tooMany)).toBeNull();
+  });
+});
+
+describe("HudSmoother", () => {
+  const reading = (gatherers: [number, number, number, number], unread: HudReading["unread"], population = 30): HudReading => {
+    const [food, wood, gold, stone] = gatherers;
+    return {
+      population,
+      populationMax: 35,
+      idle: 0,
+      stock: { food: 100, wood: 200, gold: 50, stone: 0 },
+      gatherers: { food, wood, gold, stone },
+      villagers: food + wood + gold + stone,
+      unread,
+    };
+  };
+
+  it("garde quelques secondes un chiffre sauté (partie Windows : le bois à 12, puis non lu)", () => {
+    const smoother = new HudSmoother();
+    smoother.fill(reading([1, 12, 0, 0], { stock: [], gatherers: ["gold", "stone"] }), 0);
+    const next = smoother.fill(reading([1, 0, 0, 0], { stock: [], gatherers: ["wood", "gold", "stone"] }), 1000);
+    expect(next.gatherers.wood).toBe(12);
+    expect(next.villagers).toBe(13);
+    // Trop vieux : la case non lue redevient 0.
+    const late = smoother.fill(reading([1, 0, 0, 0], { stock: [], gatherers: ["wood", "gold", "stone"] }), HOLD_MS + 2000);
+    expect(late.gatherers.wood).toBe(0);
+  });
+
+  it("abandonne la valeur gardée quand des villageois ont changé de ressource (la case est passée à 0)", () => {
+    const smoother = new HudSmoother();
+    smoother.fill(reading([6, 0, 4, 0], { stock: [], gatherers: ["wood", "stone"] }), 0);
+    // « Les 4 de l'or passent à la pierre » : l'or grisé n'est plus lu, la pierre lit 4.
+    const moved = smoother.fill(reading([6, 0, 0, 4], { stock: [], gatherers: ["wood", "gold"] }), 1000);
+    expect(moved.gatherers).toEqual({ food: 6, wood: 0, gold: 0, stone: 4 });
+    expect(moved.villagers).toBe(10);
+  });
+
+  it("n'invente jamais plus de villageois que la population", () => {
+    const smoother = new HudSmoother();
+    smoother.fill(reading([6, 3, 0, 0], { stock: [], gatherers: ["gold", "stone"] }), 0);
+    const next = smoother.fill(reading([6, 0, 0, 0], { stock: [], gatherers: ["wood", "gold", "stone"] }, 7), 1000);
+    expect(next.gatherers.wood).toBe(0);
   });
 });

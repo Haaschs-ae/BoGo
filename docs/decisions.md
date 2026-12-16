@@ -110,4 +110,12 @@ Une ligne par décision, avec sa date et sa raison, pour ne pas la rediscuter sa
 - **2026-12-13 · Retard sur les temps du BO.** Mesuré à l'arrivée sur une étape qui a un temps
   (heure de jeu − temps prévu), reporté sur l'étape suivante (« vers 4:05, prévue 3:40 »). Rien
   sans temps dans le BO, ni sur une étape prévue à 0:00.
+- **2026-12-16 · Chiffres sautés gardés, chiffres seuls reconnus à leur forme.** D'après une
+  partie enregistrée sous Windows (0.4.2) : 245 lectures du panneau sur 306, mais les compteurs
+  de villageois à un chiffre sautés une seconde sur deux (le « 1 » d'un villageois seul presque
+  jamais lu). (1) HudSmoother : un compteur non lu garde sa valeur 12 s au plus, abandonnée si
+  elle donne plus de villageois que la population ou en ajoute plus d'un d'une lecture à l'autre
+  (villageois déplacés) ; les stocks ne sont jamais gardés (l'âge payé, or à « 0 », doit se voir).
+  (2) Windows : formes des chiffres apprises dans les nombres bien lus (stocks), puis les cases
+  sans lecture reconnues par comparaison (écart max 24/192, marge 8 avec le 2e chiffre).
 

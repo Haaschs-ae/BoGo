@@ -5,7 +5,7 @@
 import { civilizationsOf, parseBuildOrder, type BuildOrder } from "./buildOrder";
 import { ClockTracker, formatClock } from "./clock";
 import { BuildEngine } from "./engine";
-import { parseHud, type OcrToken, type Resource } from "./hud";
+import { HudSmoother, parseHud, type OcrToken, type Resource } from "./hud";
 import { LandmarkWatch } from "./top";
 
 /** Une ligne du fichier d'enregistrement : heure (ms) et événement (vision ou repère de BoGo). */
@@ -39,8 +39,10 @@ export function parseRecording(text: string): RecordedLine[] {
 }
 
 /** Rejoue un enregistrement ; `build` sert si l'enregistrement ne contient pas le BO lancé. */
-export function replay(lines: RecordedLine[], build?: BuildOrder): ReplayEntry[] {
+export function replay(lines: RecordedLine[], build?: BuildOrder, smooth = true): ReplayEntry[] {
   const entries: ReplayEntry[] = [];
+  // Comme dans BoGo : les chiffres sautés gardent leur valeur un moment (voir HudSmoother).
+  const smoother = new HudSmoother();
   const start = lines[0]?.t ?? 0;
   const clock = new ClockTracker();
   const landmark = new LandmarkWatch();
@@ -91,8 +93,9 @@ export function replay(lines: RecordedLine[], build?: BuildOrder): ReplayEntry[]
         }
         break;
       case "hud": {
-        const reading = parseHud(event.tokens as OcrToken[]);
-        if (!engine || !reading) break;
+        const parsed = parseHud(event.tokens as OcrToken[]);
+        if (!engine || !parsed) break;
+        const reading = smooth ? smoother.fill(parsed, t) : parsed;
         const state = (engine as BuildEngine).update(reading, t);
         flushLog(t);
         const m = state.misplacement;

@@ -28,7 +28,7 @@ import {
   type EngineState,
   type StepGoal,
 } from "./engine";
-import { parseHud, RESOURCES, type HudReading, type OcrToken, type Resource } from "./hud";
+import { HudSmoother, parseHud, RESOURCES, type HudReading, type OcrToken, type Resource } from "./hud";
 import { LandmarkWatch } from "./top";
 import {
   acceleratorFromEvent,
@@ -912,6 +912,9 @@ async function startVision(keepError = false) {
   }
 }
 
+/** Lectures successives du panneau : les chiffres sautés gardent leur valeur un moment. */
+const hudSmoother = new HudSmoother();
+
 /** Dernier temps de jeu retenu (même ancien) : pour voir l'horloge repartir de zéro. */
 let lastGameSeconds: number | null = null;
 
@@ -947,9 +950,11 @@ function onVision(event: VisionEvent) {
   }
   if (event.type === "hud") {
     visionRestarts = 0;
-    const reading = parseHud(event.tokens);
-    if (!reading) return;
+    const parsed = parseHud(event.tokens);
+    if (!parsed) return;
     const now = Date.now();
+    // Un chiffre sauté par la lecture garde sa dernière valeur quelques secondes (voir HudSmoother).
+    const reading = hudSmoother.fill(parsed, now);
     state.hud = { reading, at: now };
     if (engine) {
       engine.coaching = features().coaching;

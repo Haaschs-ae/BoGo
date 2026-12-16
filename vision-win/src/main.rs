@@ -11,6 +11,7 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod common;
+mod glyphs;
 #[cfg(windows)]
 mod win;
 

@@ -3,6 +3,11 @@
 Chaque section « ## X.Y.Z » devient le texte de la version publiée, et la bannière
 « Mettre à jour » de BoGo en montre les premières lignes.
 
+## 0.4.3
+
+- Comptes de villageois plus stables : un compteur que la lecture a sauté garde sa dernière valeur quelques secondes au lieu de tomber à 0.
+- Windows : les chiffres seuls des villageois par ressource (« 1 ») sont reconnus à leur forme, apprise dans les nombres bien lus de la partie (stocks).
+
 ## 0.4.2
 
 - Vikings : « maison longue » et « château de Valdemar » écrits en français à côté de leur icône.

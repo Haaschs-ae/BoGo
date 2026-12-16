@@ -29,6 +29,11 @@ export interface HudReading {
   /** Villageois comptés sur les ressources, ou inactifs s'ils sont plus nombreux
    *  (les bâtisseurs n'apparaissent pas). */
   villagers: number;
+  /**
+   * Chiffres que la lecture n'a pas trouvés, comptés 0 ci-dessus : un compteur grisé à 0… ou un
+   * chiffre sauté (Windows en saute souvent un sur deux). Absent quand tout a été lu.
+   */
+  unread?: { stock: Resource[]; gatherers: Resource[] };
 }
 
 interface NumberToken {
@@ -134,6 +139,7 @@ function readFrom(pop: OcrToken, tokens: OcrToken[]): HudReading | null {
 
   const stock = {} as Resources;
   const gatherers = {} as Resources;
+  const unread: { stock: Resource[]; gatherers: Resource[] } = { stock: [], gatherers: [] };
   for (const [i, resource] of RESOURCES.entries()) {
     const row = slots[i] ?? [];
     // Stock : le nombre le plus à droite avant la colonne des villageois ; une icône lue comme un
@@ -144,6 +150,8 @@ function readFrom(pop: OcrToken, tokens: OcrToken[]): HudReading | null {
     stock[resource] = left?.value ?? 0;
     // Un compteur à 0 est grisé et peut ne pas être lu.
     gatherers[resource] = right?.value ?? 0;
+    if (!left) unread.stock.push(resource);
+    if (!right) unread.gatherers.push(resource);
   }
 
   const idle = idleToken?.value ?? 0;
@@ -155,7 +163,48 @@ function readFrom(pop: OcrToken, tokens: OcrToken[]): HudReading | null {
   const villagers = Math.max(working, idle);
   // Plus de villageois que de population : lecture fausse.
   if (villagers > population) return null;
-  return { population, populationMax: Number(max), idle, stock, gatherers, villagers };
+  const reading: HudReading = { population, populationMax: Number(max), idle, stock, gatherers, villagers };
+  if (unread.stock.length || unread.gatherers.length) reading.unread = unread;
+  return reading;
+}
+
+/** Un chiffre non lu garde sa dernière valeur lue ce temps-là, au plus. */
+export const HOLD_MS = 12_000;
+
+/**
+ * Lectures successives du panneau : un compteur de villageois non lu (Windows saute un chiffre
+ * seul une seconde sur deux) garde sa dernière valeur quelques secondes au lieu de tomber à 0,
+ * ce qui faisait sauter les comptes et bloquait le moteur. Une vraie case à 0, grisée, n'est pas
+ * lue non plus : les valeurs gardées sont abandonnées dès qu'elles font plus de villageois que la
+ * population, ou qu'elles en ajoutent plus d'un d'une lecture à l'autre (villageois déplacés
+ * d'une ressource à l'autre : l'ancienne case est passée à 0). Les stocks ne sont jamais gardés :
+ * un stock qui tombe à « 0 » (âge payé) doit se voir tout de suite.
+ */
+export class HudSmoother {
+  private last: Partial<Record<Resource, { value: number; at: number }>> = {};
+  private previousWorking: number | null = null;
+
+  fill(reading: HudReading, now: number): HudReading {
+    const unread = reading.unread?.gatherers ?? [];
+    const gatherers = { ...reading.gatherers };
+    for (const r of RESOURCES) {
+      const seen = this.last[r];
+      if (!unread.includes(r)) this.last[r] = { value: gatherers[r], at: now };
+      else if (seen && now - seen.at <= HOLD_MS) gatherers[r] = seen.value;
+    }
+    const working = RESOURCES.reduce((sum, r) => sum + gatherers[r], 0);
+    const raw = RESOURCES.reduce((sum, r) => sum + reading.gatherers[r], 0);
+    const tooMany = Math.max(working, reading.idle) > reading.population;
+    const jumped = this.previousWorking !== null && working > Math.max(this.previousWorking, raw) + 1;
+    if (tooMany || jumped) {
+      // Valeurs gardées périmées : la lecture telle quelle.
+      for (const r of unread) delete this.last[r];
+      this.previousWorking = raw;
+      return reading;
+    }
+    this.previousWorking = working;
+    return { ...reading, gatherers, villagers: Math.max(working, reading.idle) };
+  }
 }
 
 /**

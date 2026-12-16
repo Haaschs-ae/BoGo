@@ -207,6 +207,44 @@ pub struct Cell {
 /// Colonne des villageois par ressource, en fraction de la largeur du panneau lu.
 pub const GATHERER_COLUMN: (f64, f64) = (0.40, 0.55);
 
+/// Taches sombres (texte sombre sur fond clair, voir `invert_contrast`) d'un rectangle de
+/// l'image : remplissage par voisinage (4 directions), un cadre par tache.
+pub fn blobs_in(image: &[u8], width: usize, (x0, x1): (usize, usize), (y0, y1): (usize, usize)) -> Vec<Cell> {
+    let height = image.len() / 4 / width.max(1);
+    let (x1, y1) = (x1.min(width), y1.min(height));
+    if x0 >= x1 || y0 >= y1 {
+        return Vec::new();
+    }
+    let dark = |x: usize, y: usize| image[(y * width + x) * 4] < 128;
+    let mut seen = vec![false; width * height];
+    let mut blobs = Vec::new();
+    for y in y0..y1 {
+        for x in x0..x1 {
+            if seen[y * width + x] || !dark(x, y) {
+                continue;
+            }
+            let (mut left, mut right, mut top, mut bottom) = (x, x, y, y);
+            let mut stack = vec![(x, y)];
+            seen[y * width + x] = true;
+            while let Some((cx, cy)) = stack.pop() {
+                left = left.min(cx);
+                right = right.max(cx);
+                top = top.min(cy);
+                bottom = bottom.max(cy);
+                let neighbours = [(cx.wrapping_sub(1), cy), (cx + 1, cy), (cx, cy.wrapping_sub(1)), (cx, cy + 1)];
+                for (nx, ny) in neighbours {
+                    if nx >= x0 && nx < x1 && ny >= y0 && ny < y1 && !seen[ny * width + nx] && dark(nx, ny) {
+                        seen[ny * width + nx] = true;
+                        stack.push((nx, ny));
+                    }
+                }
+            }
+            blobs.push(Cell { x: left, y: top, w: right - left + 1, h: bottom - top + 1 });
+        }
+    }
+    blobs
+}
+
 /// Chiffres de la colonne des villageois par ressource (image en texte sombre sur fond clair,
 /// voir `invert_contrast`) : taches sombres de la taille d'un chiffre, groupées en nombres
 /// (« 17 », « 0/1 »). La reconnaissance de Windows saute les chiffres isolés ; on les lui
@@ -216,44 +254,14 @@ pub fn digit_cells(image: &[u8], width: usize, height: usize, x0: usize, x1: usi
     if x0 >= x1 || height == 0 {
         return Vec::new();
     }
-    let dark = |x: usize, y: usize| image[(y * width + x) * 4] < 128;
-    let mut seen = vec![false; width * height];
-    let mut blobs: Vec<Cell> = Vec::new();
-    for y in 0..height {
-        for x in x0..x1 {
-            if seen[y * width + x] || !dark(x, y) {
-                continue;
-            }
-            // Tache sombre : remplissage par voisinage (4 directions).
-            let (mut left, mut right, mut top, mut bottom) = (x, x, y, y);
-            let mut stack = vec![(x, y)];
-            seen[y * width + x] = true;
-            while let Some((cx, cy)) = stack.pop() {
-                left = left.min(cx);
-                right = right.max(cx);
-                top = top.min(cy);
-                bottom = bottom.max(cy);
-                let neighbours = [
-                    (cx.wrapping_sub(1), cy),
-                    (cx + 1, cy),
-                    (cx, cy.wrapping_sub(1)),
-                    (cx, cy + 1),
-                ];
-                for (nx, ny) in neighbours {
-                    if nx >= x0 && nx < x1 && ny < height && !seen[ny * width + nx] && dark(nx, ny) {
-                        seen[ny * width + nx] = true;
-                        stack.push((nx, ny));
-                    }
-                }
-            }
-            let (w, h) = (right - left + 1, bottom - top + 1);
-            let size_ok = (h as f64) >= 0.018 * height as f64 && (h as f64) <= 0.06 * height as f64;
+    let mut blobs: Vec<Cell> = blobs_in(image, width, (x0, x1), (0, height))
+        .into_iter()
+        .filter(|b| {
+            let size_ok = (b.h as f64) >= 0.018 * height as f64 && (b.h as f64) <= 0.06 * height as f64;
             // Une tache coupée par le bord gauche est l'icône du villageois, pas un chiffre.
-            if size_ok && w <= h * 6 / 5 && left > x0 {
-                blobs.push(Cell { x: left, y: top, w, h });
-            }
-        }
-    }
+            size_ok && b.w <= b.h * 6 / 5 && b.x > x0
+        })
+        .collect();
     // L'icône du villageois dans sa case est plus haute que les chiffres : on l'écarte.
     let mut heights: Vec<usize> = blobs.iter().map(|b| b.h).collect();
     heights.sort_unstable();
