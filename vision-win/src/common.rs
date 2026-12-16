@@ -11,6 +11,18 @@ pub const CLOCK_AREA: Area = (0.35, 0.0, 0.30, 0.25);
 /// Panneau population / ressources / villageois, en bas à gauche, avec de la marge.
 pub const HUD_AREA: Area = (0.0, 0.6, 0.18, 0.4);
 
+/// La fenêtre du jeu, reconnue au programme qui l'affiche : AoE4 (RelicCardinal.exe, Steam ou
+/// Xbox) ou GeForce Now (GeForceNOW.exe). Jamais au seul titre : une conversation, une page web
+/// ou un éditeur dont le titre parle d'« Age of Empires IV » était pris pour le jeu, et c'est
+/// leur texte qui était lu. Programme illisible : seulement le titre exact du jeu.
+pub fn is_game(exe: &str, title: &str) -> bool {
+    let exe = exe.to_lowercase();
+    if !exe.is_empty() {
+        return exe.contains("reliccardinal") || exe.contains("geforcenow");
+    }
+    title.trim().eq_ignore_ascii_case("Age of Empires IV")
+}
+
 /// Zone en pixels de l'écran pour une fenêtre placée en (left, top) de taille width × height.
 pub fn area_pixels(area: Area, left: i32, top: i32, width: i32, height: i32) -> (i32, i32, i32, i32) {
     let (x, y, w, h) = area;
@@ -360,6 +372,18 @@ mod tests {
         assert_eq!(read_clock(&["07141".to_string()]), None);
         assert_eq!(read_clock(&["ol•.A5".to_string()]), None);
         assert_eq!(read_clock(&["11".to_string(), "-10".to_string()]), None);
+    }
+
+    #[test]
+    fn fenetre_du_jeu() {
+        assert!(is_game("RelicCardinal.exe", "Age of Empires IV"));
+        assert!(is_game("RelicCardinal_ws.exe", ""));
+        assert!(is_game("GeForceNOW.exe", "Age of Empires IV on GeForce NOW"));
+        // Vu en partie : la fenêtre de l'appli Claude, dont le titre parlait d'AoE4, était lue.
+        assert!(!is_game("Claude.exe", "Keryx Scout · Age of Empires IV"));
+        assert!(!is_game("chrome.exe", "Build order Age of Empires IV - YouTube"));
+        assert!(!is_game("", "Guide Age of Empires IV"));
+        assert!(is_game("", "Age of Empires IV"));
     }
 
     #[test]

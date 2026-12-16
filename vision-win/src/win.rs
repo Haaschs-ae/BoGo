@@ -27,6 +27,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 
 use crate::glyphs::Glyphs;
 use crate::common::{
+    is_game,
     area_pixels, compose_cells, digit_cells, invert_contrast, line_word, merge_words, place_words, read_clock,
     scale_gray, token, upscale_factor, Word, CLOCK_AREA, GATHERER_COLUMN, HUD_AREA,
 };
@@ -177,15 +178,6 @@ fn find_game_window() -> (Option<GameWindow>, Vec<String>) {
         .max_by_key(|c| c.rect.2 as i64 * c.rect.3 as i64)
         .map(|c| GameWindow { hwnd: c.hwnd, left: c.rect.0, top: c.rect.1, width: c.rect.2, height: c.rect.3 });
     (game, apps)
-}
-
-fn is_game(exe: &str, title: &str) -> bool {
-    let exe = exe.to_lowercase();
-    let title = title.to_lowercase();
-    exe.contains("reliccardinal")
-        || exe.contains("geforcenow")
-        || title.contains("age of empires iv")
-        || title.contains("geforce now")
 }
 
 unsafe extern "system" fn collect_window(hwnd: HWND, lparam: LPARAM) -> BOOL {

@@ -3,6 +3,10 @@
 Chaque section « ## X.Y.Z » devient le texte de la version publiée, et la bannière
 « Mettre à jour » de BoGo en montre les premières lignes.
 
+## 0.4.4
+
+- Windows : BoGo ne lit plus que la fenêtre du jeu (AoE4 ou GeForce Now), reconnue à son programme. Une autre fenêtre dont le titre parlait d'« Age of Empires IV » (conversation, page web) était prise pour le jeu, et c'est son texte qui était lu.
+
 ## 0.4.3
 
 - Comptes de villageois plus stables : un compteur que la lecture a sauté garde sa dernière valeur quelques secondes au lieu de tomber à 0.
